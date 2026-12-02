@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Quiz do Lero pra manu </title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 60px 30px;
+            max-width: 550px;
+            width: 100%;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.25);
+        }
+
+        /* ✨ TELA INICIAL */
+        .tela-inicial {
+            text-align: center;
+            padding: 30px 10px 50px;
+        }
+
+        .tela-inicial h1 {
+            font-size: 32px;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+            line-height: 1.3;
+        }
+
+        .subtitulo {
+            font-size: 18px;
+            color: #777;
+            margin-bottom: 50px;
+        }
+
+        .btn-comecar {
+            padding: 16px 50px;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(106, 17, 203, 0.3);
+        }
+
+        .btn-comecar:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(106, 17, 203, 0.4);
+        }
+
+        /* 📊 PROGRESSO E QUIZ */
+        .progresso-texto {
+            text-align: center;
+            color: #888;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .barra-progresso {
+            height: 10px;
+            background: #eee;
+            border-radius: 5px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+
+        .barra-preenchida {
+            height: 100%;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            border-radius: 5px;
+            width: 0%;
+            transition: width 0.6s ease;
+        }
+
+        .caixa-pergunta {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .pergunta {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2d2d2d;
+            line-height: 1.4;
+        }
+
+        /* ✅ RESPOSTAS: 2 EM CIMA, 2 EMBAIXO */
+        .grade-respostas {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 18px;
+            margin-bottom: 30px;
+        }
+
+        .cartao-resposta {
+            border: 3px solid #e0e0e0;
+            border-radius: 16px;
+            padding: 20px 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fafafa;
+        }
+
+        .cartao-resposta:hover {
+            border-color: #6a11cb;
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(106, 17, 203, 0.15);
+            background: #f8f4ff;
+        }
+
+        .cartao-resposta.selecionado {
+            border-color: #6a11cb;
+            background: #ede4ff;
+        }
+
+        .emoji-temp {
+            font-size: 40px;
+            margin-bottom: 8px;
+        }
+
+        .texto-resposta {
+            font-size: 15px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .botoes {
+            text-align: center;
+        }
+
+        button {
+            padding: 14px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        button:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-proximo {
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            color: white;
+        }
+
+        .btn-proximo:hover:not(:disabled) {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(106, 17, 203, 0.35);
+        }
+
+        /* ✨ ANIMAÇÕES FADE */
+        .tela {
+            display: none;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        .tela.ativa {
+            display: block;
+        }
+
+        .tela.saindo {
+            opacity: 0;
+            pointer-events: none;
+            position: absolute;
+        }
+
+        /* 🏆 RESULTADO */
+        .resultado {
+            text-align: center;
+            padding: 30px 10px;
+        }
+
+        .resultado h2 {
+            font-size: 32px;
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+
+        .pontos {
+            font-size: 22px;
+            color: #2d2d2d;
+            margin-bottom: 10px;
+        }
+
+        .mensagem {
+            font-size: 16px;
+            color: #555;
+            margin-bottom: 30px;
+        }
+
+        .btn-reiniciar {
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ✨ TELA INICIAL -->
+        <div class="tela ativa" id="tela-inicial">
+            <div class="tela-inicial">
+                <h1>Joga ai na moral , depois faço um melhor </h1>
+                <p class="subtitulo">Responda e veja se você me conhece bem!</p>
+                <button class="btn-comecar" onclick="iniciarQuiz()">🚀 Começar o Quiz!</button>
+            </div>
+        </div>
+
+        <!-- 📝 TELA DO QUIZ -->
+        <div class="tela" id="tela-quiz">
+            <p class="progresso-texto" id="texto-progresso">Fase 1 de 5</p>
+            <div class="barra-progresso">
+                <div class="barra-preenchida" id="barra"></div>
+            </div>
+
+            <div class="caixa-pergunta">
+                <p class="pergunta" id="pergunta"></p>
+            </div>
+
+            <div class="grade-respostas" id="grade-respostas"></div>
+
+            <div class="botoes">
+                <button class="btn-proximo" id="btn-proximo" onclick="irParaProxima()" disabled>Próxima Fase ➡</button>
+            </div>
+        </div>
+
+        <!-- 🏆 TELA DE RESULTADO -->
+        <div class="tela" id="tela-resultado">
+            <div class="resultado">
+                <h2>🎉 Parabéns! 🎉</h2>
+                <p class="pontos" id="pontuacao-final"></p>
+                <p class="mensagem" id="mensagem-final"></p>
+                <br>
+                <button class="btn-reiniciar" onclick="voltarInicio()">🏠 Voltar ao Início</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 📋 PERGUNTAS
+        const fases = [
+            {
+                pergunta: "1. Qual meu desenho favorito?",
+                respostas: [
+                    { texto: "Apenas um Show", emoji: "📺", correta: true },
+                    { texto: "O Incrível Mundo de Gumball", emoji: "🟡", correta: false },
+                    { texto: "Hora de Aventura", emoji: "⚔️", correta: false },
+                    { texto: "Steve Universo", emoji: "💎", correta: false }
+                ]
+            },
+            {
+                pergunta: "2. Qual minha estação do ano favorita?",
+                respostas: [
+                    { texto: "Outono", emoji: "🍂", correta: false },
+                    { texto: "Verão", emoji: "☀️", correta: false },
+                    { texto: "Primavera", emoji: "🌸", correta: false },
+                    { texto: "Inverno", emoji: "❄️", correta: true }
+                ]
+            },
+            {
+                pergunta: "3. Qual meu filme favorito?",
+                respostas: [
+                    { texto: "Diário de uma Paixão", emoji: "❤️", correta: false },
+                    { texto: "Click", emoji: "⏰", correta: true },
+                    { texto: "Vingadores Ultimato", emoji: "🦸", correta: false },
+                    { texto: "Homem-Aranha", emoji: "🕸️", correta: false }
+                ]
+            },
+            {
+                pergunta: "4. Qual minha comida favorita?",
+                respostas: [
+                    { texto: "Lasanha", emoji: "🍽️", correta: false },
+                    { texto: "Strogonoff", emoji: "🍖", correta: true },
+                    { texto: "Macarronada", emoji: "🍝", correta: false },
+                    { texto: "Picanha", emoji: "🥩", correta: false }
+                ]
+            },
+            {
+                pergunta: "5. Qual meu hobby favorito?",
+                respostas: [
+                    { texto: "Futebol", emoji: "⚽", correta: false },
+                    { texto: "Jogos", emoji: "🎮", correta: true },
+                    { texto: "Conversar", emoji: "💬", correta: false },
+                    { texto: "Passear", emoji: "🚶", correta: false }
+                ]
+            }
+        ];
+
+        let faseAtual = 0;
+        let acertos = 0;
+        let respostaEscolhida = null;
+
+        // 🔄 TROCAR TELAS COM FADE
+        function trocarTela(idSaida, idEntrada, callback) {
+            const saida = document.getElementById(idSaida);
+            const entrada = document.getElementById(idEntrada);
+            
+            saida.classList.add('saindo');
+            setTimeout(() => {
+                saida.classList.remove('ativa', 'saindo');
+                entrada.classList.add('ativa');
+                if (callback) callback();
+            }, 400);
+        }
+
+        // 🚀 INICIAR QUIZ
+        function iniciarQuiz() {
+            faseAtual = 0;
+            acertos = 0;
+            respostaEscolhida = null;
+            trocarTela('tela-inicial', 'tela-quiz', carregarFase);
+        }
+
+        // 📊 CARREGAR FASE
+        function carregarFase() {
+            const fase = fases[faseAtual];
+            document.getElementById('texto-progresso').textContent = `Fase ${faseAtual + 1} de ${fases.length}`;
+            document.getElementById('barra').style.width = `${((faseAtual + 1) / fases.length) * 100}%`;
+            document.getElementById('pergunta').textContent = fase.pergunta;
+            
+            const grade = document.getElementById('grade-respostas');
+            grade.innerHTML = '';
+            
+            fase.respostas.forEach((resp) => {
+                const carta = document.createElement('div');
+                carta.className = 'cartao-resposta';
+                carta.innerHTML = `
+                    <div class="emoji-temp">${resp.emoji}</div>
+                    <div class="texto-resposta">${resp.texto}</div>
+                `;
+                carta.onclick = () => escolherResposta(resp, carta);
+                grade.appendChild(carta);
+            });
+            
+            respostaEscolhida = null;
+            document.getElementById('btn-proximo').disabled = true;
+            document.getElementById('btn-proximo').textContent = 
+                faseAtual === fases.length - 1 ? 'Ver Resultado ✅' : 'Próxima Fase ➡';
+        }
+
+        // ✅ ESCOLHER RESPOSTA
+        function escolherResposta(resposta, elemento) {
+            document.querySelectorAll('.cartao-resposta').forEach(c => c.classList.remove('selecionado'));
+            elemento.classList.add('selecionado');
+            respostaEscolhida = resposta;
+            document.getElementById('btn-proximo').disabled = false;
+        }
+
+        // ➡️ PRÓXIMA FASE
+        function irParaProxima() {
+            if (!respostaEscolhida) return;
+            if (respostaEscolhida.correta) acertos++;
+            
+            faseAtual++;
+            if (faseAtual >= fases.length) {
+                mostrarResultado();
+                return;
+            }
+            carregarFase();
+        }
+
+        // 🏆 MOSTRAR RESULTADO
+        function mostrarResultado() {
+            trocarTela('tela-quiz', 'tela-resultado', () => {
+                document.getElementById('pontuacao-final').textContent = 
+                    `${acertos} de ${fases.length} acertou${acertos !== 1 ? 'ram' : ''}! 🎯`;
+                
+                let msg = '';
+                if (acertos === 5) msg = 'Parábens cara de formiga! ';
+                else if (acertos >= 3) msg = 'Né pussivel! ';
+                else msg = 'Hahaha, tenta de novo ! ';
+                
+                document.getElementById('mensagem-final').textContent = msg;
+            });
+        }
+
+        // 🏠 VOLTAR AO INÍCIO
+        function voltarInicio() {
+            trocarTela('tela-resultado', 'tela-inicial');
+        }
+    </script>
+</body>
+</html>
